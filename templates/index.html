@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Veille Concurrentielle</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:      #0d0d0d;
+      --surface: #161616;
+      --surface2:#1e1e1e;
+      --border:  #2a2a2a;
+      --border2: #383838;
+      --text:    #f0ede8;
+      --text2:   #888;
+      --text3:   #444;
+      --accent:  #c8f060;
+      --green:   #60d090;
+      --orange:  #f0a060;
+      --red:     #f06060;
+      --blue:    #60b8f0;
+      --font:    'Syne', sans-serif;
+      --mono:    'DM Mono', monospace;
+      --r:       10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; }
+
+    /* HEADER */
+    header {
+      padding: 1.25rem 2rem;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo { font-size: 14px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+    .logo span { color: var(--text3); }
+    .badge { font-family: var(--mono); font-size: 11px; color: var(--text3); border: 1px solid var(--border2); padding: 4px 12px; border-radius: 20px; }
+
+    /* LAYOUT */
+    .layout { display: grid; grid-template-columns: 240px 1fr; min-height: calc(100vh - 62px); }
+
+    /* SIDEBAR */
+    aside {
+      border-right: 1px solid var(--border);
+      padding: 1.75rem 1.25rem;
+      display: flex; flex-direction: column; gap: 1.5rem;
+    }
+    .aside-label { font-family: var(--mono); font-size: 10px; color: var(--text3); letter-spacing: 0.12em; text-transform: uppercase; }
+
+    /* FORM */
+    .form-section { display: flex; flex-direction: column; gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text2); }
+    .field input {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      padding: 9px 12px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+    .field input:focus { outline: none; border-color: var(--accent); }
+    .field .hint { font-size: 10px; color: var(--text3); }
+
+    /* TOGGLE */
+    .toggle-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .toggle-row label { font-size: 12px; color: var(--text2); cursor: pointer; flex: 1; }
+    .toggle-row input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+
+    /* BTN */
+    .btn {
+      width: 100%; padding: 12px;
+      background: var(--accent); color: #0d0d0d;
+      border: none; border-radius: var(--r);
+      font-family: var(--font); font-size: 13px; font-weight: 800;
+      letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
+    }
+    .btn:hover { background: #a8d040; }
+
+    .aside-bottom {
+      margin-top: auto; padding: 14px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--r);
+    }
+    .aside-bottom p { font-size: 11px; color: var(--text3); line-height: 1.7; }
+    .aside-bottom strong { color: var(--text2); display: block; margin-bottom: 4px; }
+
+    /* MAIN */
+    main { padding: 2.5rem; overflow-y: auto; }
+
+    /* ÉTAT VIDE */
+    .empty {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 60vh; gap: 12px; text-align: center;
+    }
+    .empty .icon { font-size: 48px; opacity: 0.15; }
+    .empty h2 { font-size: 20px; font-weight: 700; color: var(--text2); }
+    .empty p { font-size: 14px; color: var(--text3); max-width: 340px; line-height: 1.6; }
+
+    /* ERREUR */
+    .erreur {
+      padding: 14px 18px; background: #1f0d0d;
+      border: 1px solid #3a1a1a; border-radius: var(--r);
+      color: var(--red); font-size: 13px; margin-bottom: 1.5rem;
+    }
+
+    /* PAGE TITLE */
+    .page-eyebrow { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
+    .page-title { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+    .page-desc { font-size: 13px; color: var(--text2); margin-bottom: 2rem; }
+
+    /* MÉTRIQUES RÉSUMÉ */
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border2);
+      border-radius: var(--r); padding: 14px 16px;
+    }
+    .kpi .k-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text3); margin-bottom: 6px; }
+    .kpi .k-val { font-family: var(--mono); font-size: 18px; color: var(--text); }
+    .kpi.ok     { border-color: #2a4a1a; } .kpi.ok   .k-val { color: var(--green); }
+    .kpi.warn   .k-val { color: var(--orange); }
+    .kpi.bad    { border-color: #3a1a1a; } .kpi.bad  .k-val { color: var(--red); }
+    .kpi.accent { border-color: #3a4a1a; } .kpi.accent .k-val { color: var(--accent); }
+
+    /* ALERTES + OPPORTUNITÉS */
+    .section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text3); margin: 1.5rem 0 0.75rem; }
+    .alertes { display: flex; flex-direction: column; gap: 8px; margin-bottom: 0.5rem; }
+    .alerte {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 12px 16px; border-radius: var(--r);
+      font-size: 13px; border: 1px solid;
+    }
+    .alerte.danger { background: #1f0d0d; border-color: #3a1a1a; color: var(--red); }
+    .alerte.warn   { background: #1f160d; border-color: #3a2a1a; color: var(--orange); }
+    .alerte.ok     { background: #0d1f0d; border-color: #1a3a1a; color: var(--green); }
+    .alerte.blue   { background: #0d1520; border-color: #1a2a3a; color: var(--blue); }
+    .alerte .a-icon { font-family: var(--mono); font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+
+    /* TABLEAU COMPARATIF */
+    .table-wrap { border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; margin-bottom: 1.5rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead th {
+      background: var(--surface2); color: var(--text3);
+      font-family: var(--mono); font-size: 10px; font-weight: 500;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      padding: 11px 16px; text-align: left;
+    }
+    thead th:not(:first-child) { text-align: right; }
+    tbody tr { border-top: 1px solid var(--border); transition: background 0.1s; }
+    tbody tr:hover { background: var(--surface); }
+    tbody tr.client-row { background: #161f10; }
+    tbody tr.client-row:hover { background: #1a2414; }
+    tbody td { padding: 12px 16px; color: var(--text2); }
+    tbody td:not(:first-child) { text-align: right; font-family: var(--mono); font-size: 12px; }
+
+    /* BADGES */
+    .badge-prix {
+      display: inline-block; padding: 3px 10px;
+      border-radius: 20px; font-family: var(--mono); font-size: 12px; font-weight: 500;
+    }
+    .badge-prix.moins-cher { background: #0d2a14; color: var(--green); }
+    .badge-prix.plus-cher  { background: #2a0d0d; color: var(--red); }
+    .badge-prix.moyen      { background: #1a1500; color: var(--orange); }
+    .badge-prix.client     { background: #1a2410; color: var(--accent); border: 1px solid #2a3a1a; }
+
+    .badge-stock {
+      display: inline-block; padding: 3px 10px;
+      border-radius: 20px; font-size: 11px; font-weight: 600;
+    }
+    .badge-stock.ok      { background: #0d2a14; color: var(--green); }
+    .badge-stock.rupture { background: #2a0d0d; color: var(--red); }
+
+    .rang { font-family: var(--mono); font-size: 11px; color: var(--text3); }
+    .rang.first { color: var(--accent); }
+
+    .name-cell { display: flex; flex-direction: column; gap: 2px; }
+    .name-cell .n-main { color: var(--text); font-weight: 600; font-size: 13px; }
+    .name-cell .n-sub  { font-size: 11px; color: var(--text3); font-family: var(--mono); }
+
+    /* EXPORT */
+    .export-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--surface); border: 1px solid var(--border2);
+      border-radius: var(--r); margin-bottom: 1.5rem;
+    }
+    .export-bar p { font-size: 12px; color: var(--text2); }
+    .export-bar p span { color: var(--accent); font-family: var(--mono); }
+    .btn-export {
+      padding: 8px 18px;
+      background: transparent; color: var(--accent);
+      border: 1px solid var(--accent); border-radius: 8px;
+      font-family: var(--font); font-size: 12px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      text-decoration: none; cursor: pointer;
+    }
+    .btn-export:hover { background: #1a2a0a; }
+
+    /* SEP */
+    .sep { display: flex; align-items: center; gap: 12px; margin: 1.75rem 0 1.25rem; font-family: var(--mono); font-size: 10px; color: var(--text3); letter-spacing: 0.1em; text-transform: uppercase; }
+    .sep::before, .sep::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    @media (max-width: 640px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { display: none; }
+      main { padding: 1.25rem; }
+      .kpis { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Veille<span>.</span>Prix</div>
+  <div class="badge">v1.0 — Portfolio</div>
+</header>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside>
+    <div>
+      <div class="aside-label" style="margin-bottom:12px;">Nouveau scan</div>
+      <form method="POST" action="/scanner" class="form-section">
+        <div class="field">
+          <label>Nom du produit</label>
+          <input type="text" name="produit" placeholder="Samsung Galaxy A15" required>
+        </div>
+        <div class="field">
+          <label>Votre prix (FCFA)</label>
+          <input type="number" name="prix_client" placeholder="185 000" required min="0" step="1000">
+        </div>
+        <div class="field">
+          <label>Nom de votre entreprise</label>
+          <input type="text" name="nom_entreprise" placeholder="MonShop" value="Vous">
+          <span class="hint">Affiché dans le tableau</span>
+        </div>
+        <div class="toggle-row">
+          <input type="checkbox" name="mode_demo" id="demo" checked>
+          <label for="demo">Mode démo (données simulées)</label>
+        </div>
+        <button type="submit" class="btn">Lancer le scan →</button>
+      </form>
+    </div>
+
+    <div class="aside-bottom">
+      <p>
+        <strong>Comment ça marche</strong>
+        En mode démo, des données simulées sont générées.
+        En production, renseigne les URLs des concurrents dans <code>scraper.py</code>.
+      </p>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main>
+
+    {% if erreur %}
+    <div class="erreur">{{ erreur }}</div>
+    {% endif %}
+
+    {% if resultat %}
+
+    <div class="page-eyebrow">Rapport de veille</div>
+    <h1 class="page-title">{{ produit }}</h1>
+    <p class="page-desc">{{ resultat.nb_concurrents }} concurrent(s) analysé(s) — Votre position : <strong>{{ resultat.position_label }}</strong></p>
+
+    <!-- KPIs -->
+    <div class="kpis">
+      <div class="kpi {{ resultat.position_cls }}">
+        <div class="k-lbl">Votre position</div>
+        <div class="k-val">{{ resultat.position_label }}</div>
+      </div>
+      <div class="kpi">
+        <div class="k-lbl">Prix moyen marché</div>
+        <div class="k-val">{{ "{:,}".format(resultat.prix_moyen).replace(",", " ") }}</div>
+      </div>
+      <div class="kpi {% if resultat.ecart_moyen > 10 %}bad{% elif resultat.ecart_moyen > 0 %}warn{% else %}ok{% endif %}">
+        <div class="k-lbl">Écart / marché</div>
+        <div class="k-val">{% if resultat.ecart_moyen > 0 %}+{% endif %}{{ resultat.ecart_moyen }}%</div>
+      </div>
+      <div class="kpi {% if resultat.en_rupture %}ok{% else %}accent{% endif %}">
+        <div class="k-lbl">En rupture</div>
+        <div class="k-val">{{ resultat.en_rupture | length }} concurrent(s)</div>
+      </div>
+    </div>
+
+    <!-- EXPORT -->
+    {% if chemin_csv %}
+    <div class="export-bar">
+      <p>Rapport généré : <span>{{ chemin_csv }}</span></p>
+      <a href="/telecharger/{{ chemin_csv.replace('exports/', '') }}" class="btn-export">Télécharger CSV</a>
+    </div>
+    {% endif %}
+
+    <!-- TABLEAU COMPARATIF -->
+    <div class="sep">Tableau comparatif</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Concurrent</th>
+            <th>Prix (FCFA)</th>
+            <th>Écart</th>
+            <th>Disponibilité</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in resultat.classement %}
+          {% set est_client = r.get('est_client', False) %}
+          {% set rang = loop.index %}
+          <tr class="{% if est_client %}client-row{% endif %}">
+            <td><span class="rang {% if rang == 1 %}first{% endif %}">{{ rang }}</span></td>
+            <td>
+              <div class="name-cell">
+                <span class="n-main">{{ r.concurrent }}</span>
+                {% if est_client %}<span class="n-sub">← votre prix</span>{% endif %}
+              </div>
+            </td>
+            <td>
+              {% set ecart_pct = ((r.prix - resultat.prix_entreprise) / resultat.prix_entreprise * 100) | round(1) %}
+              {% if est_client %}
+                <span class="badge-prix client">{{ "{:,}".format(r.prix | int).replace(",", " ") }} FCFA</span>
+              {% elif r.prix < resultat.prix_entreprise %}
+                <span class="badge-prix moins-cher">{{ "{:,}".format(r.prix | int).replace(",", " ") }} FCFA</span>
+              {% elif r.prix > resultat.prix_entreprise * 1.05 %}
+                <span class="badge-prix plus-cher">{{ "{:,}".format(r.prix | int).replace(",", " ") }} FCFA</span>
+              {% else %}
+                <span class="badge-prix moyen">{{ "{:,}".format(r.prix | int).replace(",", " ") }} FCFA</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if est_client %}
+                —
+              {% else %}
+                {% set e = ((r.prix - resultat.prix_entreprise) / resultat.prix_entreprise * 100) | round(1) %}
+                <span style="color: {% if e < 0 %}var(--red){% elif e > 5 %}var(--green){% else %}var(--orange){% endif %}; font-family: var(--mono); font-size: 12px;">
+                  {% if e > 0 %}+{% endif %}{{ e }}%
+                </span>
+              {% endif %}
+            </td>
+            <td>
+              <span class="badge-stock {% if r.disponible %}ok{% else %}rupture{% endif %}">
+                {% if r.disponible %}En stock{% else %}Rupture{% endif %}
+              </span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ALERTES -->
+    {% if resultat.alertes %}
+    <div class="sep">Alertes</div>
+    <div class="alertes">
+      {% for a in resultat.alertes %}
+      <div class="alerte {{ a.type }}">
+        <span class="a-icon">{{ a.icone }}</span>
+        <span>{{ a.message }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- OPPORTUNITÉS -->
+    {% if resultat.opportunites %}
+    <div class="sep">Opportunités</div>
+    <div class="alertes">
+      {% for o in resultat.opportunites %}
+      <div class="alerte {{ o.type }}">
+        <span class="a-icon">{{ o.icone }}</span>
+        <span>{{ o.message }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="empty">
+      <div class="icon">◎</div>
+      <h2>Aucun scan lancé</h2>
+      <p>Renseigne un produit et ton prix dans le formulaire, puis clique sur <strong>Lancer le scan</strong>.</p>
+    </div>
+    {% endif %}
+
+  </main>
+</div>
+
+</body>
+</html>
